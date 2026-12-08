@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Странице запрещено что-либо загружать или отправлять: никаких серверов, счётчиков, шрифтов. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Анкета на визу в Италию</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#d9dee5; --accent:#0b5cad; --bg:#f5f7fa; --err:#b42318; --ok:#1a7f37; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.45 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 80px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  .safe { background:#eaf3ea; border:1px solid #cfe5cf; border-radius:10px; padding:12px 14px; font-size:14px; margin-bottom:18px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:17px; margin:0 0 12px; }
+  label { display:block; font-weight:600; font-size:14px; margin:12px 0 4px; }
+  label:first-of-type { margin-top:0; }
+  .hint { font-weight:400; color:var(--muted); font-size:13px; }
+  input[type=text], input[type=email], input[type=tel], input[type=date], select, textarea {
+    width:100%; padding:11px 12px; font-size:16px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:0; border-color:var(--accent); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .choice { display:flex; flex-wrap:wrap; gap:8px; }
+  .choice label { font-weight:500; margin:0; border:1px solid var(--line); border-radius:8px; padding:9px 12px; cursor:pointer; background:#fff; }
+  .choice input { margin-right:6px; }
+  .hidden { display:none; }
+  .err { color:var(--err); font-size:13px; margin-top:4px; }
+  .invalid { border-color:var(--err) !important; }
+  .consent { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:14px 18px; cursor:pointer; }
+  .primary { background:var(--accent); color:#fff; width:100%; font-size:17px; }
+  .secondary { background:#e8eef6; color:var(--accent); }
+  #result textarea { font: 12px/1.3 ui-monospace, Consolas, monospace; height: 140px; word-break: break-all; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .btns button { flex:1 1 160px; }
+  .okmsg { color:var(--ok); font-weight:600; }
+  @media (max-width: 420px) { .row { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Анкета на визу в Италию</h1>
+  <p class="lead">Заполните, пожалуйста, всё <b>латинскими буквами, как в паспорте</b>. Займёт 5–7 минут.</p>
+  <div class="safe">🔒 Ваши данные никуда не отправляются с этой страницы. Когда нажмёте «Готово», ответы зашифруются прямо на вашем телефоне, и вы перешлёте код визовому менеджеру. Прочитать его сможет только он.</div>
+
+  <form id="f" novalidate autocomplete="off">
+    <section>
+      <h2>1. Паспорт</h2>
+      <label>Фамилия <span class="hint">как в паспорте</span></label>
+      <input type="text" name="surname" required data-latin data-upper>
+      <label>Имя <span class="hint">как в паспорте</span></label>
+      <input type="text" name="given_names" required data-latin data-upper>
+      <label>Фамилия при рождении <span class="hint">только если меняли фамилию</span></label>
+      <input type="text" name="surname_at_birth" data-latin data-upper>
+      <label>Пол</label>
+      <div class="choice" data-group="sex">
+        <label><input type="radio" name="sex" value="F" required>Женский</label>
+        <label><input type="radio" name="sex" value="M">Мужской</label>
+      </div>
+      <div class="row">
+        <div><label>Дата рождения</label><input type="date" name="birth_date" required></div>
+        <div><label>ИИН <span class="hint">12 цифр</span></label><input type="text" name="national_id" inputmode="numeric" maxlength="12" data-iin></div>
+      </div>
+      <div class="row">
+        <div><label>Город рождения</label><input type="text" name="birth_place" required data-latin data-upper placeholder="ALMATY"></div>
+        <div><label>Страна рождения</label><input type="text" name="birth_country" required data-latin data-upper value="KAZAKHSTAN"></div>
+      </div>
+      <label>Гражданство сейчас</label>
+      <input type="text" name="nationality" required data-latin data-upper value="KAZAKHSTAN">
+      <label>Гражданство при рождении <span class="hint">только если было другое, например USSR (родились до 1992 г.)</span></label>
+      <input type="text" name="nationality_at_birth" data-latin data-upper>
+      <label>Другое гражданство <span class="hint">если есть</span></label>
+      <input type="text" name="other_nationalities" data-latin data-upper>
+      <div class="row">
+        <div><label>Номер паспорта</label><input type="text" name="passport_number" required data-latin data-upper placeholder="N12345678"></div>
+        <div><label>Кем выдан (страна)</label><input type="text" name="passport_issued_by" required data-latin data-upper value="KAZAKHSTAN"></div>
+      </div>
+      <div class="row">
+        <div><label>Дата выдачи</label><input type="date" name="passport_issue_date" required></div>
+        <div><label>Действителен до</label><input type="date" name="passport_valid_until" required></div>
+      </div>
+    </section>
+
+    <section id="minor" class="hidden">
+      <h2>Для несовершеннолетних</h2>
+      <label>Родитель / законный представитель <span class="hint">фамилия, имя, адрес (если другой), телефон, e-mail, гражданство</span></label>
+      <textarea name="guardian" rows="3" data-latin data-upper></textarea>
+    </section>
+
+    <section>
+      <h2>2. Семья и контакты</h2>
+      <label>Семейное положение</label>
+      <select name="civil_status" required>
+        <option value="">— выберите —</option>
+        <option value="single">Холост / не замужем</option>
+        <option value="married">Женат / замужем</option>
+        <option value="divorced">Разведён / разведена</option>
+        <option value="widowed">Вдовец / вдова</option>
+        <option value="separated">Не проживаю с супругом(-ой)</option>
+        <option value="partnership">Зарегистрированное партнёрство</option>
+        <option value="other">Другое</option>
+      </select>
+      <div id="civil_other_box" class="hidden"><label>Уточните</label><input type="text" name="civil_status_other" data-latin data-upper></div>
+      <label>Домашний адрес <span class="hint">латиницей: город, улица, дом, квартира</span></label>
+      <input type="text" name="address" required data-latin data-upper placeholder="ALMATY, ABAY AVE 10, APT 25">
+      <div class="row">
+        <div><label>E-mail</label><input type="email" name="email" required></div>
+        <div><label>Телефон</label><input type="tel" name="phone" required placeholder="+7 7__ ___ __ __"></div>
+      </div>
+      <label>Живёте ли вы в другой стране (не в стране гражданства)?</label>
+      <div class="choice">
+        <label><input type="radio" name="residence_other" value="no" checked>Нет</label>
+        <label><input type="radio" name="residence_other" value="yes">Да, есть вид на жительство</label>
+      </div>
+      <div id="residence_box" class="hidden row">
+        <div><label>Номер ВНЖ</label><input type="text" name="residence_permit_number" data-latin data-upper></div>
+        <div><label>Действителен до</label><input type="date" name="residence_permit_valid_until"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Работа или учёба</h2>
+      <label>Кем вы работаете <span class="hint">например: ACCOUNTANT, MANAGER, STUDENT, PENSIONER, INDIVIDUAL ENTREPRENEUR</span></label>
+      <input type="text" name="occupation" required data-latin data-upper>
+      <label>Название работодателя / учебного заведения <span class="hint">пенсионерам и безработным можно оставить пустым</span></label>
+      <input type="text" name="employer_name" data-latin data-upper placeholder='TOO "COMPANY"'>
+      <label>Адрес работы / учёбы</label>
+      <input type="text" name="employer_address" data-latin data-upper>
+      <label>Телефон работы / учёбы</label>
+      <input type="tel" name="employer_phone">
+    </section>
+
+    <section>
+      <h2>4. Прошлые шенгенские визы</h2>
+      <label>Сдавали ли вы отпечатки пальцев для шенгенской визы за последние 5 лет?</label>
+      <div class="choice">
+        <label><input type="radio" name="fingerprints" value="no" checked>Нет</label>
+        <label><input type="radio" name="fingerprints" value="yes">Да</label>
+      </div>
+      <div id="fp_box" class="hidden row">
+        <div><label>Дата <span class="hint">если помните</span></label><input type="date" name="fingerprints_date"></div>
+        <div><label>Номер прошлой визы <span class="hint">с наклейки</span></label><input type="text" name="visa_sticker" data-latin data-upper></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Кто оплачивает поездку</h2>
+      <div class="choice">
+        <label><input type="radio" name="payer" value="self" checked>Я сам(а)</label>
+        <label><input type="radio" name="payer" value="sponsor">Спонсор</label>
+      </div>
+      <div id="sponsor_box" class="hidden">
+        <label>Кто спонсор</label>
+        <select name="sponsor_relation">
+          <option value="SPOUSE">Супруг(а)</option>
+          <option value="FATHER">Отец</option>
+          <option value="MOTHER">Мать</option>
+          <option value="SON">Сын</option>
+          <option value="DAUGHTER">Дочь</option>
+          <option value="OTHER">Другое</option>
+        </select>
+        <label>Фамилия и имя спонсора <span class="hint">латиницей</span></label>
+        <input type="text" name="sponsor_name" data-latin data-upper>
+      </div>
+    </section>
+
+    <section>
+      <details id="eu">
+        <summary><b>Есть родственник — гражданин ЕС, Норвегии, Исландии, Швейцарии?</b> <span class="hint">большинству не нужно</span></summary>
+        <label style="margin-top:12px">Фамилия родственника</label><input type="text" name="eu_surname" data-latin data-upper>
+        <label>Имя</label><input type="text" name="eu_given_names" data-latin data-upper>
+        <div class="row">
+          <div><label>Дата рождения</label><input type="date" name="eu_birth_date"></div>
+          <div><label>Гражданство</label><input type="text" name="eu_nationality" data-latin data-upper></div>
+        </div>
+        <label>Номер паспорта / ID</label><input type="text" name="eu_document_number" data-latin data-upper>
+        <label>Кем вам приходится</label>
+        <select name="eu_relationship">
+          <option value="">—</option>
+          <option value="spouse">Супруг(а)</option>
+          <option value="child">Я его/её ребёнок</option>
+          <option value="grandchild">Я внук/внучка</option>
+          <option value="dependent_ascendant">Я на иждивении (родитель)</option>
+          <option value="partnership">Зарегистрированный партнёр</option>
+        </select>
+      </details>
+    </section>
+
+    <section>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>Я согласен(на) на обработку моих персональных данных для оформления визы. Данные указаны верно.</span></label>
+    </section>
+
+    <div id="formerr" class="err"></div>
+    <button type="submit" class="primary">Готово — зашифровать</button>
+  </form>
+
+  <section id="result" class="hidden">
+    <h2 class="okmsg">✓ Анкета зашифрована</h2>
+    <p>Отправьте этот код вашему визовому менеджеру. Без ключа менеджера его невозможно прочитать.</p>
+    <textarea id="code" readonly></textarea>
+    <div class="btns">
+      <button id="share" class="primary" type="button">Отправить</button>
+      <button id="copy" class="secondary" type="button">Скопировать</button>
+    </div>
+    <p class="hint" id="copied"></p>
+    <div class="btns"><button id="edit" class="secondary" type="button">Исправить ответы</button></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const PUBLIC_KEY_SPKI = "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAq/DIwkzHo2UX4UgGLEQn6fXjlOjxtd532msbgG/2XivkNp/caunpo5MGd2oRJ18doPsc3ZevoQSF4xBZGS47eeYhkHAGWhvok2XttIrVoLdTgRECpxEYXykraHGIJiBMKb1kdK7hHSH5zSW8bT4/vlTZrdr48+jPC4MTjV1XWULsOmdL2rQEesgpGWmSYNoiTv2WMypold29nXBOb+UYDHtBO7DUpRIEhuKCa3JzecjkrI0sK+xQA8THBuX0HDnWAI4MYEAvLkB8QUdicg1rYYE9XwgSwRtIngUo97sbsatA8k8OTWIhMx/tNvCZZzBgJl7WeRBWltnEha1DDx3oSUp583nAPThy8zufaESYCzun1Vxe4XTgc1yrpLX5NvVzjXvLonJQKROLDcIhVk5LRoulB2NezK70Rq7SNbd9YTmIKE9kvs2YaaWzfVaHsPcI1Rc0hLWQn/8YOikqdMXNJ7moboc1fubL9WKoHpECbhD1/rr4aZqwR2te+K1J9hYzAgMBAAE=";
+const f = document.getElementById("f");
+const CYRILLIC = /[Ѐ-ӿ]/;
+
+function val(name) {
+  const els = f.elements[name];
+  if (!els) return "";
+  if (els instanceof RadioNodeList) return els.value || "";
+  if (els.type === "checkbox") return els.checked;
+  return (els.value || "").trim();
+}
+function dmy(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; }
+function show(id, on) { document.getElementById(id).classList.toggle("hidden", !on); }
+
+function refresh() {
+  show("civil_other_box", val("civil_status") === "other");
+  show("residence_box", val("residence_other") === "yes");
+  show("fp_box", val("fingerprints") === "yes");
+  show("sponsor_box", val("payer") === "sponsor");
+  const bd = val("birth_date");
+  let minor = false;
+  if (bd) { const b = new Date(bd), n = new Date(); const age = n.getFullYear() - b.getFullYear() - ((n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) ? 1 : 0); minor = age < 18; }
+  show("minor", minor);
+  f.elements.guardian.required = minor;
+}
+f.addEventListener("change", (e) => { refresh(); if (e.target.name) clearErr(e.target); });
+f.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.upper !== undefined) {
+    const pos = el.selectionStart; el.value = el.value.toUpperCase();
+    try { el.setSelectionRange(pos, pos); } catch (_) {}
+  }
+  if (el.dataset && el.dataset.iin !== undefined) el.value = el.value.replace(/\D/g, "");
+  clearErr(el);
+});
+
+function setErr(el, msg) {
+  clearErr(el);
+  el.classList.add("invalid");
+  const d = document.createElement("div"); d.className = "err"; d.textContent = msg; d.dataset.for = el.name;
+  (el.closest(".choice") || el).after(d);
+}
+function clearErr(el) {
+  el.classList.remove("invalid");
+  const host = el.closest(".choice") || el;
+  const n = host.nextElementSibling;
+  if (n && n.classList.contains("err") && n.dataset.for === el.name) n.remove();
+}
+
+function validate() {
+  f.querySelectorAll(".err[data-for]").forEach((e) => e.remove());
+  f.querySelectorAll(".invalid").forEach((e) => e.classList.remove("invalid"));
+  let first = null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const fail = (el, msg) => { setErr(el, msg); if (!first) first = el; };
+  for (const el of f.querySelectorAll("input, select, textarea")) {
+    if (el.offsetParent === null && el.type !== "radio") continue; // скрытые поля не проверяем
+    if (el.type === "radio") {
+      if (el.required && !val(el.name)) fail(el, "Выберите вариант");
+      continue;
+    }
+    if (el.type === "checkbox") { if (el.required && !el.checked) fail(el, "Нужно ваше согласие"); continue; }
+    const v = el.value.trim();
+    if (el.required && !v) { fail(el, "Заполните это поле"); continue; }
+    if (v && el.dataset.latin !== undefined && CYRILLIC.test(v)) { fail(el, "Пишите латинскими буквами, как в паспорте"); continue; }
+    if (v && el.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { fail(el, "Проверьте e-mail"); continue; }
+    if (v && el.dataset.iin !== undefined && v.length !== 12) { fail(el, "ИИН — 12 цифр"); continue; }
+  }
+  const vu = f.elements.passport_valid_until, iss = f.elements.passport_issue_date, bd = f.elements.birth_date;
+  if (vu.value && new Date(vu.value) <= today) fail(vu, "Паспорт уже недействителен");
+  if (iss.value && new Date(iss.value) > today) fail(iss, "Дата выдачи не может быть в будущем");
+  if (bd.value && new Date(bd.value) >= today) fail(bd, "Проверьте дату рождения");
+  if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); first.focus({ preventScroll: true }); }
+  return !first;
+}
+
+function collect() {
+  const keys = ["surname","given_names","surname_at_birth","sex","national_id","birth_place","birth_country","nationality",
+    "nationality_at_birth","other_nationalities","passport_number","passport_issued_by","guardian","civil_status",
+    "civil_status_other","address","email","phone","residence_other","residence_permit_number","occupation",
+    "employer_name","employer_address","employer_phone","fingerprints","visa_sticker","payer","sponsor_relation",
+    "sponsor_name","eu_surname","eu_given_names","eu_nationality","eu_document_number","eu_relationship"];
+  const dates = ["birth_date","passport_issue_date","passport_valid_until","residence_permit_valid_until","fingerprints_date","eu_birth_date"];
+  const out = {};
+  for (const k of keys) { const v = val(k); if (v) out[k] = v; }
+  for (const k of dates) { const v = val(k); if (v) out[k] = dmy(v); }
+  if (out.nationality_at_birth && out.nationality_at_birth === out.nationality) delete out.nationality_at_birth;
+  return { v: 1, created: new Date().toISOString(), tourist: out };
+}
+
+const enc = (s) => new TextEncoder().encode(s);
+function b64(bytes) { let s = ""; const a = new Uint8Array(bytes); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+const b64url = (s) => s.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+async function encrypt(payload) {
+  const spki = Uint8Array.from(atob(PUBLIC_KEY_SPKI), (c) => c.charCodeAt(0));
+  const pub = await crypto.subtle.importKey("spki", spki, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const aes = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt"]);
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc("VISA1") }, aes, enc(JSON.stringify(payload)));
+  const wrapped = await crypto.subtle.encrypt({ name: "RSA-OAEP" }, pub, raw);
+  raw.fill(0);
+  return "VISA1." + b64url(b64(enc(JSON.stringify({ k: b64(wrapped), iv: b64(iv), ct: b64(ct) }))));
+}
+
+let dirty = false;
+f.addEventListener("input", () => { dirty = true; });
+window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+f.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  document.getElementById("formerr").textContent = "";
+  if (!validate()) { document.getElementById("formerr").textContent = "Проверьте поля, отмеченные красным."; return; }
+  if (!window.crypto || !crypto.subtle) { document.getElementById("formerr").textContent = "Откройте ссылку в обычном браузере (Chrome или Safari)."; return; }
+  try {
+    const code = await encrypt(collect());
+    document.getElementById("code").value = code;
+    f.classList.add("hidden");
+    show("result", true);
+    window.scrollTo(0, 0);
+    dirty = false;
+  } catch (err) {
+    document.getElementById("formerr").textContent = "Не получилось зашифровать. Попробуйте в Chrome или Safari.";
+  }
+});
+
+document.getElementById("share").addEventListener("click", async () => {
+  const code = document.getElementById("code").value;
+  if (navigator.share) { try { await navigator.share({ text: code }); return; } catch (_) { return; } }
+  copy();
+});
+async function copy() {
+  const t = document.getElementById("code");
+  try { await navigator.clipboard.writeText(t.value); } catch (_) { t.select(); document.execCommand("copy"); }
+  document.getElementById("copied").textContent = "Скопировано. Вставьте в чат с визовым менеджером.";
+}
+document.getElementById("copy").addEventListener("click", copy);
+document.getElementById("edit").addEventListener("click", () => { show("result", false); f.classList.remove("hidden"); });
+refresh();
+</script>
+</body>
+</html>
