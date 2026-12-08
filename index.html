@@ -150,10 +150,49 @@
     </section>
 
     <section>
-      <h2>5. Кто оплачивает поездку</h2>
+      <h2>5. Поездка</h2>
+      <label>Цель поездки</label>
+      <div class="choice">
+        <label><input type="checkbox" name="purpose" value="tourism" checked>Туризм</label>
+        <label><input type="checkbox" name="purpose" value="family_friends">К родственникам / друзьям</label>
+        <label><input type="checkbox" name="purpose" value="business">Деловая</label>
+        <label><input type="checkbox" name="purpose" value="cultural">Культура</label>
+        <label><input type="checkbox" name="purpose" value="sports">Спорт</label>
+        <label><input type="checkbox" name="purpose" value="medical">Лечение</label>
+        <label><input type="checkbox" name="purpose" value="study">Учёба</label>
+        <label><input type="checkbox" name="purpose" value="other">Другое</label>
+      </div>
+      <div id="purpose_other_box" class="hidden"><label>Уточните цель</label><input type="text" name="purpose_other" data-latin data-upper></div>
+      <label>Основная страна поездки <span class="hint">где проведёте больше всего дней</span></label>
+      <input type="text" name="main_destination" required data-latin data-upper value="ITALY">
+      <label>Другие страны Шенгена в этой поездке <span class="hint">если есть, через запятую: FRANCE, SPAIN</span></label>
+      <input type="text" name="other_destinations" data-latin data-upper>
+      <label>Страна первого въезда <span class="hint">куда прилетаете первым рейсом</span></label>
+      <input type="text" name="first_entry" required data-latin data-upper value="ITALY">
+      <div class="row">
+        <div><label>Дата въезда</label><input type="date" name="arrival_date" required></div>
+        <div><label>Дата выезда</label><input type="date" name="departure_date" required></div>
+      </div>
+      <label>Какую визу хотите</label>
+      <div class="choice">
+        <label><input type="radio" name="entries" value="single">Однократную</label>
+        <label><input type="radio" name="entries" value="multiple">Многократную</label>
+        <label><input type="radio" name="entries" value="" checked>Не знаю — решит менеджер</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>6. Кто оплачивает поездку</h2>
       <div class="choice">
         <label><input type="radio" name="payer" value="self" checked>Я сам(а)</label>
         <label><input type="radio" name="payer" value="sponsor">Спонсор</label>
+      </div>
+      <div id="self_box">
+        <label>Чем будете оплачивать расходы в поездке</label>
+        <div class="choice">
+          <label><input type="checkbox" name="self_means" value="cash" checked>Наличные</label>
+          <label><input type="checkbox" name="self_means" value="credit_card" checked>Банковская карта</label>
+        </div>
       </div>
       <div id="sponsor_box" class="hidden">
         <label>Кто спонсор</label>
@@ -226,6 +265,7 @@ function val(name) {
   if (els.type === "checkbox") return els.checked;
   return (els.value || "").trim();
 }
+function checked(name) { return [...f.querySelectorAll(`input[name="${name}"]:checked`)].map((e) => e.value); }
 function dmy(iso) { if (!iso) return ""; const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; }
 function show(id, on) { document.getElementById(id).classList.toggle("hidden", !on); }
 
@@ -234,6 +274,8 @@ function refresh() {
   show("residence_box", val("residence_other") === "yes");
   show("fp_box", val("fingerprints") === "yes");
   show("sponsor_box", val("payer") === "sponsor");
+  show("self_box", val("payer") === "self");
+  show("purpose_other_box", checked("purpose").includes("other"));
   const bd = val("birth_date");
   let minor = false;
   if (bd) { const b = new Date(bd), n = new Date(); const age = n.getFullYear() - b.getFullYear() - ((n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) ? 1 : 0); minor = age < 18; }
@@ -287,6 +329,11 @@ function validate() {
   if (vu.value && new Date(vu.value) <= today) fail(vu, "Паспорт уже недействителен");
   if (iss.value && new Date(iss.value) > today) fail(iss, "Дата выдачи не может быть в будущем");
   if (bd.value && new Date(bd.value) >= today) fail(bd, "Проверьте дату рождения");
+  const arr = f.elements.arrival_date, dep = f.elements.departure_date;
+  if (arr.value && new Date(arr.value) < today) fail(arr, "Дата въезда уже прошла");
+  if (arr.value && dep.value && new Date(dep.value) < new Date(arr.value)) fail(dep, "Выезд не может быть раньше въезда");
+  if (vu.value && dep.value && new Date(vu.value) <= new Date(dep.value)) fail(vu, "Паспорт должен действовать дольше даты выезда");
+  if (!checked("purpose").length) fail(f.querySelector('input[name="purpose"]'), "Выберите цель поездки");
   if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); first.focus({ preventScroll: true }); }
   return !first;
 }
@@ -296,11 +343,16 @@ function collect() {
     "nationality_at_birth","other_nationalities","passport_number","passport_issued_by","guardian","civil_status",
     "civil_status_other","address","email","phone","residence_other","residence_permit_number","occupation",
     "employer_name","employer_address","employer_phone","fingerprints","visa_sticker","payer","sponsor_relation",
-    "sponsor_name","eu_surname","eu_given_names","eu_nationality","eu_document_number","eu_relationship"];
-  const dates = ["birth_date","passport_issue_date","passport_valid_until","residence_permit_valid_until","fingerprints_date","eu_birth_date"];
+    "sponsor_name","eu_surname","eu_given_names","eu_nationality","eu_document_number","eu_relationship",
+    "purpose_other","main_destination","other_destinations","first_entry","entries"];
+  const dates = ["birth_date","passport_issue_date","passport_valid_until","residence_permit_valid_until","fingerprints_date","eu_birth_date",
+    "arrival_date","departure_date"];
   const out = {};
   for (const k of keys) { const v = val(k); if (v) out[k] = v; }
   for (const k of dates) { const v = val(k); if (v) out[k] = dmy(v); }
+  out.purpose = checked("purpose");
+  if (!out.purpose.includes("other")) delete out.purpose_other;
+  if (out.payer !== "sponsor") out.self_means = checked("self_means");
   if (out.nationality_at_birth && out.nationality_at_birth === out.nationality) delete out.nationality_at_birth;
   return { v: 1, created: new Date().toISOString(), tourist: out };
 }
