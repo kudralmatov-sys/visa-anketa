@@ -39,12 +39,15 @@
   #result textarea { font: 12px/1.3 ui-monospace, Consolas, monospace; height: 140px; word-break: break-all; }
   .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
   .btns button { flex:1 1 160px; }
+  .agency { margin:0 0 4px; font-weight:700; color:var(--accent); font-size:15px; }
+  .keyid { margin-top:28px; text-align:center; font-size:12px; color:#8a94a3; }
   .okmsg { color:var(--ok); font-weight:600; }
   @media (max-width: 420px) { .row { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <main>
+  
   <h1>Анкета на визу в Италию</h1>
   <p class="lead">Заполните, пожалуйста, всё <b>латинскими буквами, как в паспорте</b>. Займёт 5–7 минут.</p>
   <div class="safe">🔒 Ваши данные никуда не отправляются с этой страницы. Когда нажмёте «Готово», ответы зашифруются прямо на вашем телефоне, и вы перешлёте код визовому менеджеру. Прочитать его сможет только он.</div>
@@ -232,7 +235,7 @@
     </section>
 
     <section>
-      <label class="consent"><input type="checkbox" name="consent" required> <span>Я согласен(на) на обработку моих персональных данных для оформления визы. Данные указаны верно.</span></label>
+      <label class="consent"><input type="checkbox" name="consent" required> <span>Я согласен(на) на сбор и обработку моих персональных данных визовым агентством, которому я передаю эту анкету, для подготовки и подачи документов на визу. Данные указаны верно.</span></label>
     </section>
 
     <div id="formerr" class="err"></div>
@@ -250,6 +253,7 @@
     <p class="hint" id="copied"></p>
     <div class="btns"><button id="edit" class="secondary" type="button">Исправить ответы</button></div>
   </section>
+  <p class="keyid">Ключ менеджера: 6D9D-10DD-C1FF</p>
 </main>
 
 <script>
