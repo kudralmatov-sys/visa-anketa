@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Панель визовика — анкета Италия</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#d9dee5; --accent:#0b5cad; --bg:#f5f7fa; --err:#b42318; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:12px 24px; display:flex; align-items:center; gap:16px; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  main { max-width:1100px; margin:0 auto; padding:20px 24px 80px; }
+  section { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 12px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:8px 18px; }
+  .fld label { display:block; font-size:12.5px; color:var(--muted); margin-bottom:2px; }
+  input[type=text], input[type=password], select, textarea { width:100%; padding:8px 10px; font:inherit; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--accent); outline-offset:0; }
+  .multi { display:flex; flex-wrap:wrap; gap:4px 12px; padding:4px 0; }
+  .multi label { color:var(--ink); font-size:14px; display:inline-flex; gap:5px; align-items:center; margin:0; }
+  button { font:inherit; font-weight:600; border:0; border-radius:8px; padding:9px 16px; cursor:pointer; background:#e8eef6; color:var(--accent); }
+  button.primary { background:var(--accent); color:#fff; }
+  button.big { padding:13px 22px; font-size:16px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .msg { font-size:14px; }
+  .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .hidden { display:none !important; }
+  textarea#code { font:12px/1.3 Consolas, monospace; height:90px; }
+  .pill { font-size:12px; padding:3px 10px; border-radius:20px; background:#eaf3ea; color:var(--ok); font-weight:600; }
+  .pill.locked { background:#fbeaea; color:var(--err); }
+  .center { max-width:460px; margin:60px auto; }
+  .warn { background:#fff7e6; border:1px solid #f3d9a4; border-radius:8px; padding:10px 12px; font-size:13.5px; }
+  .filled input, .filled select { background:#f7fbff; }
+  ol { margin:8px 0; padding-left:20px; }
+  .sub { grid-column:1/-1; font-weight:700; font-size:13px; margin-top:8px; color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Анкета на визу в Италию — панель визовика</h1>
+  <span id="status" class="pill locked">заблокировано</span>
+  <button id="lockBtn" class="hidden">Заблокировать</button>
+</header>
+<main>
+  <noscript><section class="center">Включите JavaScript в браузере.</section></noscript>
+  <section id="oldBrowser" class="center hidden"><h2>Браузер устарел</h2><p>Откройте эту страницу в свежем Google Chrome или Microsoft Edge.</p></section>
+
+  <!-- нет ключа в этом браузере -->
+  <section id="setup" class="center hidden">
+    <h2>Первый вход на этом компьютере</h2>
+    <p class="muted">Всё работает прямо в вашем браузере: коды туристов расшифровываются и анкета Word собирается <b>на этом компьютере</b>. Данные туристов никуда не отправляются — ни на сайт, ни продавцу программы.</p>
+    <h2 style="margin-top:18px">Вариант 1. Создать новый ключ</h2>
+    <div class="warn">Запишите пароль в надёжном месте. Если потерять пароль или ключ, уже присланные коды открыть будет нельзя: восстановить их невозможно.</div>
+    <div class="fld" style="margin-top:12px"><label>Пароль (не короче 10 символов)</label><input type="password" id="pw1" autocomplete="new-password"></div>
+    <div class="fld" style="margin-top:8px"><label>Повторите пароль</label><input type="password" id="pw2" autocomplete="new-password"></div>
+    <div class="bar"><button class="primary" id="createBtn">Создать ключ</button><span id="setupMsg" class="msg"></span></div>
+    <h2 style="margin-top:22px">Вариант 2. У меня уже есть ключ</h2>
+    <p class="muted">Выберите файл резервной копии ключа (ключ-визовика-….json) — например, с другого компьютера или после очистки браузера.</p>
+    <div class="bar"><input type="file" id="restoreFile" accept=".json,application/json"></div>
+    <div class="fld" style="margin-top:8px"><label>Пароль от этого ключа</label><input type="password" id="restorePw" autocomplete="current-password"></div>
+    <div class="bar"><button id="restoreBtn">Восстановить ключ</button><span id="restoreMsg" class="msg"></span></div>
+  </section>
+
+  <!-- обязательная резервная копия после создания -->
+  <section id="backup" class="center hidden">
+    <h2>Обязательно: сохраните резервную копию ключа</h2>
+    <p>Ключ хранится в этом браузере. Если очистить браузер, сменить или переустановить компьютер — без резервной копии все коды туристов станут нечитаемыми.</p>
+    <ol class="muted">
+      <li>Нажмите кнопку — скачается файл <b>ключ-визовика-….json</b>.</li>
+      <li>Скопируйте его на флешку или в свой Google Диск.</li>
+      <li>Файл защищён вашим паролем, но никому его не отправляйте.</li>
+    </ol>
+    <div class="bar"><button class="primary" id="backupBtn">Скачать резервную копию ключа</button></div>
+    <label class="multi" style="margin-top:12px"><input type="checkbox" id="backupDone" disabled> Я сохранил(а) файл в надёжном месте</label>
+    <div class="bar"><button id="backupContinue" disabled>Продолжить</button></div>
+  </section>
+
+  <!-- вход -->
+  <section id="unlock" class="center hidden">
+    <h2>Введите пароль</h2>
+    <p class="muted">Ключ: <b class="keyIdOut"></b>. Панель блокируется сама через 30 минут без работы.</p>
+    <div class="fld"><input type="password" id="pw" autocomplete="current-password"></div>
+    <div class="bar"><button class="primary" id="unlockBtn">Открыть</button><span id="unlockMsg" class="msg"></span></div>
+  </section>
+
+  <div id="work" class="hidden">
+    <section>
+      <h2>1. Код от туриста</h2>
+      <textarea id="code" placeholder="Вставьте сюда код VISA1.… из WhatsApp / Telegram"></textarea>
+      <div class="bar">
+        <button class="primary" id="decryptBtn">Расшифровать</button>
+        <button id="newBtn">Новая анкета (очистить)</button>
+        <span id="decMsg" class="msg"></span>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Данные туриста <span class="muted">— проверьте и при необходимости исправьте</span></h2>
+      <div class="grid" id="touristGrid"></div>
+    </section>
+
+    <section>
+      <h2>3. Поездка <span class="muted">— один раз на группу, сохраните как шаблон</span></h2>
+      <div class="bar" style="margin:0 0 12px">
+        <select id="tripSel" style="max-width:320px"><option value="">— шаблон поездки —</option></select>
+        <button id="tripLoad">Подставить</button>
+        <input type="text" id="tripName" placeholder="Название шаблона, напр. MILAN-ROME 10-20 JAN" style="max-width:320px">
+        <button id="tripSave">Сохранить шаблон</button>
+        <button id="tripDel">Удалить шаблон</button>
+        <span id="tripMsg" class="msg"></span>
+      </div>
+      <div class="grid" id="tripGrid"></div>
+    </section>
+
+    <section>
+      <div class="bar" style="margin:0">
+        <button class="primary big" id="genBtn">Скачать анкету Word</button>
+        <span id="genMsg" class="msg"></span>
+      </div>
+      <p class="muted">Анкета собирается на этом компьютере и скачивается в папку «Загрузки». После подачи документов удаляйте её — так безопаснее.</p>
+    </section>
+
+    <section>
+      <h2>Анкета для туристов</h2>
+      <p class="muted">Чтобы получить ссылку для туристов, отправьте продавцу программы ваш ключ ниже. Это <b>открытый</b> ключ: им можно только зашифровать, прочитать анкеты им нельзя. Пароль и файл резервной копии никому не отправляйте.</p>
+      <label class="muted">Ваш ключ (код ключа: <b class="keyIdOut"></b>)</label>
+      <textarea id="keyText" readonly rows="3" style="width:100%;font:11px/1.3 Consolas,monospace;word-break:break-all"></textarea>
+      <div class="bar"><button id="copyKey">Скопировать ключ</button><span id="copyKeyMsg" class="msg"></span></div>
+      <label class="muted">Ваша ссылка для туристов</label>
+      <div class="bar"><input type="text" id="linkInput" placeholder="https://anketa-visa.com/..." style="flex:1;min-width:260px"><button id="checkLink">Проверить ссылку</button></div>
+      <p id="linkMsg" class="msg"></p>
+      <p class="muted">Проверка открывает анкету по ссылке и сверяет, что в ней именно ваш ключ. Проверяйте каждую новую ссылку перед отправкой туристам.</p>
+    </section>
+
+    <section>
+      <h2>Ключ в этом браузере</h2>
+      <div class="bar">
+        <button id="backupAgain">Скачать резервную копию ключа</button>
+        <button id="forget">Удалить ключ из этого браузера</button>
+        <span id="keyMsg" class="msg"></span>
+      </div>
+      <p class="muted">Удаляйте ключ, только если это чужой или общий компьютер и у вас есть резервная копия.</p>
+    </section>
+  </div>
+  <p class="muted" style="text-align:center">Данные туристов обрабатываются только в этом браузере и не отправляются в интернет.</p>
+</main>
+<script src="webfill.js?v=f3a222a46a"></script>
+<script src="panel.js?v=f3a222a46a"></script>
+</body>
+</html>
