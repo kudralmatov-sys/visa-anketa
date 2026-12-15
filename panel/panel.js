@@ -137,7 +137,7 @@ const TRIP = [
   ["sponsor_means", "32. Средства (спонсор)"], ["sponsor_means_other", "32. Иные средства (спонсор)"],
   ["place", "Город подачи (для «Место и дата»)"],
 ];
-const TRIP_DEFAULTS = { purpose: ["tourism"], main_destination: "ITALY", first_entry: "ITALY", self_means: ["cash", "credit_card"], sponsor_means: ["all_expenses"] };
+const TRIP_DEFAULTS = { purpose: ["tourism"], purpose_info: "TRAVEL", main_destination: "ITALY", first_entry: "ITALY", self_means: ["cash", "credit_card"], sponsor_means: ["all_expenses"] };
 const DEFAULT_TOURIST = { passport_type: "ordinary", residence_other_country: "no", fingerprints: "no" };
 
 function build(grid, defs) {
@@ -271,7 +271,9 @@ $("decryptBtn").onclick = async () => {
     const t = (payload && payload.tourist) || {};
     setVals($("touristGrid"), Object.assign({}, DEFAULT_TOURIST, WF.touristToFields(t)));
     $("touristGrid").classList.add("filled");
-    touristTrip = WF.touristToTrip(t);
+    const next = WF.touristToTrip(t);
+    for (const k of Object.keys(touristTrip)) if (!(k in next)) setVals($("tripGrid"), { [k]: TRIP_DEFAULTS[k] }, true);  // ответы прошлого туриста не переносим
+    touristTrip = next;
     setVals($("tripGrid"), touristTrip, true);
     $("code").value = "";
     const when = payload.created ? " (заполнено " + new Date(payload.created).toLocaleString("ru-RU") + ")" : "";
@@ -291,7 +293,7 @@ $("tripSave").onclick = () => {
   const n = $("tripName").value.trim().slice(0, 80);
   if (!n) return msg($("tripMsg"), "Введите название шаблона", "err");
   const all = trips(); const f = getVals($("tripGrid"));
-  for (const k of ["arrival_date", "departure_date"]) if (touristTrip[k] && f[k] === touristTrip[k]) delete f[k];
+  for (const k of ["arrival_date", "departure_date", "company_name_address", "company_contact", "company_phone"]) if (touristTrip[k] && f[k] === touristTrip[k]) delete f[k];
   all[n] = f; localStorage.setItem(TRIPS_STORE, JSON.stringify(all)); fillTripSel(n); msg($("tripMsg"), "Сохранено", "ok");
 };
 $("tripDel").onclick = () => {
@@ -302,7 +304,7 @@ $("tripDel").onclick = () => {
 let templateBytes = null;
 async function template() {
   if (templateBytes) return templateBytes;
-  const r = await fetch("anketa.docx?v=f3a222a46a", { cache: "no-cache", credentials: "omit" });
+  const r = await fetch("anketa.docx?v=b9e662f514", { cache: "no-cache", credentials: "omit" });
   if (!r.ok) throw new Error("Не удалось загрузить бланк анкеты. Проверьте интернет и обновите страницу.");
   templateBytes = new Uint8Array(await r.arrayBuffer());
   return templateBytes;

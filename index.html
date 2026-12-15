@@ -59,8 +59,8 @@
       <input type="text" name="surname" required data-latin data-upper>
       <label>Имя <span class="hint">как в паспорте</span></label>
       <input type="text" name="given_names" required data-latin data-upper>
-      <label>Фамилия при рождении <span class="hint">только если меняли фамилию</span></label>
-      <input type="text" name="surname_at_birth" data-latin data-upper>
+      <label>Фамилия при рождении <span class="hint">если фамилия не менялась, напишите нынешнюю фамилию</span></label>
+      <input type="text" name="surname_at_birth" required data-latin data-upper>
       <label>Пол</label>
       <div class="choice" data-group="sex">
         <label><input type="radio" name="sex" value="F" required>Женский</label>
@@ -82,7 +82,7 @@
       <input type="text" name="other_nationalities" data-latin data-upper>
       <div class="row">
         <div><label>Номер паспорта</label><input type="text" name="passport_number" required data-latin data-upper placeholder="N12345678"></div>
-        <div><label>Кем выдан (страна)</label><input type="text" name="passport_issued_by" required data-latin data-upper value="KAZAKHSTAN"></div>
+        <div><label>Кем выдан</label><input type="text" name="passport_issued_by" required data-latin data-upper value="MIA OF RK"></div>
       </div>
       <div class="row">
         <div><label>Дата выдачи</label><input type="date" name="passport_issue_date" required></div>
@@ -168,8 +168,6 @@
       <div id="purpose_other_box" class="hidden"><label>Уточните цель</label><input type="text" name="purpose_other" data-latin data-upper></div>
       <label>Основная страна поездки <span class="hint">где проведёте больше всего дней</span></label>
       <input type="text" name="main_destination" required data-latin data-upper value="ITALY">
-      <label>Другие страны Шенгена в этой поездке <span class="hint">если есть, через запятую: FRANCE, SPAIN</span></label>
-      <input type="text" name="other_destinations" data-latin data-upper>
       <label>Страна первого въезда <span class="hint">куда прилетаете первым рейсом</span></label>
       <input type="text" name="first_entry" required data-latin data-upper value="ITALY">
       <div class="row">
@@ -181,6 +179,19 @@
         <label><input type="radio" name="entries" value="single">Однократную</label>
         <label><input type="radio" name="entries" value="multiple">Многократную</label>
         <label><input type="radio" name="entries" value="" checked>Не знаю — решит менеджер</label>
+      </div>
+      <label>Есть ли у вас приглашение от компании или организации? <span class="hint">большинству туристов не нужно — оставьте «Нет»</span></label>
+      <div class="choice">
+        <label><input type="radio" name="invitation" value="no" checked>Нет</label>
+        <label><input type="radio" name="invitation" value="yes">Да, есть приглашение</label>
+      </div>
+      <div id="invitation_box" class="hidden">
+        <label>Название и адрес компании / организации <span class="hint">как в приглашении</span></label>
+        <input type="text" name="company_name_address" data-latin data-upper placeholder="COMPANY SRL, VIA ROMA 1, MILANO">
+        <label>Контактное лицо <span class="hint">фамилия, имя, адрес, телефон, e-mail</span></label>
+        <input type="text" name="company_contact" data-latin data-upper>
+        <label>Телефон компании / организации</label>
+        <input type="tel" name="company_phone" placeholder="+39 ...">
       </div>
     </section>
 
@@ -279,6 +290,7 @@ function refresh() {
   show("fp_box", val("fingerprints") === "yes");
   show("sponsor_box", val("payer") === "sponsor");
   show("self_box", val("payer") === "self");
+  show("invitation_box", val("invitation") === "yes");
   show("purpose_other_box", checked("purpose").includes("other"));
   const bd = val("birth_date");
   let minor = false;
@@ -348,7 +360,7 @@ function collect() {
     "civil_status_other","address","email","phone","residence_other","residence_permit_number","occupation",
     "employer_name","employer_address","employer_phone","fingerprints","visa_sticker","payer","sponsor_relation",
     "sponsor_name","eu_surname","eu_given_names","eu_nationality","eu_document_number","eu_relationship",
-    "purpose_other","main_destination","other_destinations","first_entry","entries"];
+    "purpose_other","main_destination","first_entry","entries","company_name_address","company_contact","company_phone"];
   const dates = ["birth_date","passport_issue_date","passport_valid_until","residence_permit_valid_until","fingerprints_date","eu_birth_date",
     "arrival_date","departure_date"];
   const out = {};
@@ -356,6 +368,7 @@ function collect() {
   for (const k of dates) { const v = val(k); if (v) out[k] = dmy(v); }
   out.purpose = checked("purpose");
   if (!out.purpose.includes("other")) delete out.purpose_other;
+  if (val("invitation") !== "yes") for (const k of ["company_name_address", "company_contact", "company_phone"]) delete out[k];
   if (out.payer !== "sponsor") out.self_means = checked("self_means");
   if (out.nationality_at_birth && out.nationality_at_birth === out.nationality) delete out.nationality_at_birth;
   return { v: 1, created: new Date().toISOString(), tourist: out };

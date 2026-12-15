@@ -18,7 +18,7 @@ const WF = (() => {
     eu_document_number: [[1, 3, 2, 1], "inline"], eu_relationship_other: [[1, 4, 0, 6], "inline"],
     home_address_email: [[1, 5, 0, 0], "para"], phone: [[1, 5, 1, 0], "para"], residence_permit: [[1, 6, 0, 4], "para"],
     occupation: [[1, 7, 0, 1], "inline"], employer: [[1, 8, 0, 1], "inline"], fingerprints_details: [[2, 1, 0, 3], "para"],
-    purpose_other: [[1, 9, 0, 11], "inline"], purpose_info: [[1, 10, 0, 0], "inline"], main_destination: [[1, 11, 0, 1], "inline"],
+    purpose_other: [[1, 9, 0, 11], "inline"], purpose_info: [[1, 10, 0, 0], "inline"], main_destination: [[1, 11, 0, 2], "inline"],
     first_entry: [[1, 11, 1, 0], "para"], arrival_date: [[1, 12, 0, 6], "para"], departure_date: [[2, 0, 0, 0], "para"],
     entry_permit: [[2, 2, 0, 2], "para"], host_name: [[2, 3, 0, 1], "para"], host_address_email: [[2, 4, 0, 1], "para"],
     host_phone: [[2, 4, 1, 0], "para"], company_name_address: [[2, 5, 0, 0], "para"], company_contact: [[2, 6, 0, 1], "para"],
@@ -43,6 +43,8 @@ const WF = (() => {
     ["sex", "M", [0, 4, 0, 2], 0], ["sex", "F", [0, 4, 0, 2], 1],
     ["sponsor_kind", "host", [2, 8, 1, 2], 0], ["sponsor_kind", "other", [2, 8, 1, 3], 0],
   ];
+  const SPONSOR_OTHER = [2, 8, 1, 3], SPONSOR_MARK = "(указать) Means of support:";
+  const SPONSOR_OPEN = ["</w:t></w:r>", '<w:r><w:rPr><w:sz w:val="20"/></w:rPr><w:br/><w:t xml:space="preserve">'];
   const PAGENUM_DML = '<wp:positionV relativeFrom="page"><wp:posOffset>9882457</wp:posOffset>';
   const PAGENUM_DML_NEW = '<wp:positionV relativeFrom="page"><wp:posOffset>10299700</wp:posOffset>';
   const PAGENUM_VML = "margin-top:778.14624pt;";
@@ -179,6 +181,13 @@ const WF = (() => {
 
     for (const [key, [addr, mode]] of Object.entries(TEXT_FIELDS)) {
       const val = clean(data[key]); if (!val) continue;
+      if (key === "sponsor_name" && clean(data.sponsor_kind) === "other") {  // п. 32: сразу после «иные (указать)»
+        const [s, e] = para(SPONSOR_OTHER); const i = xml.slice(s, e).indexOf(SPONSOR_MARK);
+        if (i < 0) throw new Error("Шаблон не совпадает со схемой (п. 32)");
+        const at = s + i + "(указать)".length;
+        edits.push([at, at, SPONSOR_OPEN[0] + valueRun(val, " ") + SPONSOR_OPEN[1]]);
+        continue;
+      }
       const end = para(addr)[1];
       if (mode === "para") edits.push([end, end, valuePara(val)]);
       else { const pos = end - "</w:p>".length; edits.push([pos, pos, valueRun(val, " ")]); }
@@ -268,7 +277,7 @@ const WF = (() => {
     const trip = {};
     const dest = [g("main_destination"), g("other_destinations")].filter(Boolean).join(", ");
     if (dest) trip.main_destination = dest;
-    for (const k of ["first_entry", "entries", "arrival_date", "departure_date", "purpose_other"]) if (g(k)) trip[k] = g(k);
+    for (const k of ["first_entry", "entries", "arrival_date", "departure_date", "purpose_other", "company_name_address", "company_contact", "company_phone"]) if (g(k)) trip[k] = g(k);
     for (const k of ["purpose", "self_means"]) if (Array.isArray(t[k]) && t[k].length) trip[k] = t[k].map(String);
     return trip;
   }
