@@ -369,6 +369,13 @@ function collect() {
   out.purpose = checked("purpose");
   if (!out.purpose.includes("other")) delete out.purpose_other;
   if (val("invitation") !== "yes") for (const k of ["company_name_address", "company_contact", "company_phone"]) delete out[k];
+  // скрытые поля (турист передумал) в код не попадают
+  const drop = (...ks) => { for (const k of ks) delete out[k]; };
+  if (out.civil_status !== "other") drop("civil_status_other");
+  if (document.getElementById("minor").classList.contains("hidden")) drop("guardian");
+  if (out.residence_other !== "yes") drop("residence_permit_number", "residence_permit_valid_until");
+  if (out.fingerprints !== "yes") drop("fingerprints_date", "visa_sticker");
+  if (out.payer !== "sponsor") drop("sponsor_relation", "sponsor_name");
   if (out.payer !== "sponsor") out.self_means = checked("self_means");
   if (out.nationality_at_birth && out.nationality_at_birth === out.nationality) delete out.nationality_at_birth;
   return { v: 1, created: new Date().toISOString(), tourist: out };

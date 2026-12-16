@@ -68,7 +68,10 @@ function getKey() {
   lastUse = Date.now();
   return priv;
 }
-function lock() { priv = null; setVals($("touristGrid"), DEFAULT_TOURIST); $("code").value = ""; touristTrip = {}; refresh(); }
+function lock() {
+  priv = null; setVals($("touristGrid"), DEFAULT_TOURIST);
+  for (const k of Object.keys(touristTrip)) setVals($("tripGrid"), { [k]: TRIP_DEFAULTS[k] }, true);  // поездка прошлого туриста; отель остаётся
+  $("code").value = ""; touristTrip = {}; refresh(); }
 async function backupFile() {
   const rec = stored(); if (!rec) return;
   const id = await keyId(rec.spki);
@@ -304,7 +307,7 @@ $("tripDel").onclick = () => {
 let templateBytes = null;
 async function template() {
   if (templateBytes) return templateBytes;
-  const r = await fetch("anketa.docx?v=b9e662f514", { cache: "no-cache", credentials: "omit" });
+  const r = await fetch("anketa.docx?v=e4824060f0", { cache: "no-cache", credentials: "omit" });
   if (!r.ok) throw new Error("Не удалось загрузить бланк анкеты. Проверьте интернет и обновите страницу.");
   templateBytes = new Uint8Array(await r.arrayBuffer());
   return templateBytes;
